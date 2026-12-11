@@ -1,14 +1,58 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import React, {useState, useEffect} from 'react';
+import { MapContainer, Marker, TileLayer, Popup } from 'react-leaflet'
+import 'leaflet/styles.css';
 import '../App.css';
+import { turso } from '../lib/turso';
+
+type City = {
+    city_id: number;
+    city_name: string;
+    latitude: number;
+    longitude: number;
+}
 
 const MapPage: React.FC = () => {
-    const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
+    const [loading, setLoading] = useState(true);
+    const [cityData, setCityData] = useState<City[]>([]);
+
+    useEffect(() => {
+            fetchCityData();
+        }, []);
+
+    const fetchCityData = async () => {
+        try {
+            setLoading(true);
+            const result = await turso.execute("SELECT city_id, city_name, latitude, longitude FROM city");
+            setCityData(
+                result.rows.map((row) => ({
+                    city_id: Number(row.city_id),
+                    city_name: String(row.city_name),
+                    latitude: Number(row.latitude),
+                    longitude: Number(row.longitude),
+                }))
+            );
+
+            // use the city data to create a popup for each city based on latitude and longitude
+            
+        } catch (error) {
+            console.error("Error fetching city data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
-        <div>Map Page works!</div>
+        <MapContainer center={[43.5978, -84.7675]} zoom={7} scrollWheelZoom={false} style={{ height: "calc(100vh - 40px)", width: "calc(100vw - 40px)" }}>
+            <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <Marker position={[42.3223, -83.1763]}>
+                <Popup>
+                    Home <br /> Dearborn, MI
+                </Popup>
+            </Marker>
+            </MapContainer>
     )
 }
 export default MapPage;
