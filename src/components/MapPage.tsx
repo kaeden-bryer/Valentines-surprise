@@ -40,26 +40,38 @@ const MapPage: React.FC = () => {
         }
     };
 
+    if (loading) {
+        return (
+            <div className="collage-page">
+                <h1>Adventures Map</h1>
+                <p style={{ textAlign: 'center', color: 'white' }}>Loading adventures...</p>
+            </div>
+        );
+    }
+
     return (
-        <MapContainer center={[43.5978, -84.7675]} zoom={7} scrollWheelZoom={false} style={{ height: "calc(100vh - 40px)", width: "calc(100vw - 40px)" }}>
-            <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <Marker position={[42.3223, -83.1763]}>
-                <Popup>
-                    Home <br /> Dearborn, MI
-                </Popup>
-            </Marker>
-            {adventures.map((adventure) => (
-                <Marker key={adventure.adventure_id} position={[adventure.latitude, adventure.longitude]}>
+        <>
+            <h1>🗺️Adventures Map</h1>
+            <MapContainer center={[43.5978, -84.7675]} zoom={7} scrollWheelZoom={false} style={{ height: "calc(100vh - 40px)", width: "calc(100vw - 40px)" }}>
+                <TileLayer
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                <Marker position={[42.3223, -83.1763]}>
                     <Popup>
-                        Adventure ID: {adventure.adventure_id} <br />
-                        City: {adventure.city_name}
+                        Home <br /> Dearborn, MI
                     </Popup>
                 </Marker>
-            ))}
-        </MapContainer>
+                {adventures.map((adventure) => (
+                    <Marker key={adventure.adventure_id} position={[adventure.latitude, adventure.longitude]}>
+                        <Popup>
+                            Adventure ID: {adventure.adventure_id} <br />
+                            City: {adventure.city_name}
+                        </Popup>
+                    </Marker>
+                ))}
+            </MapContainer>
+        </>
     )
 }
 export default MapPage;
