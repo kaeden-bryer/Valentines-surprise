@@ -3,9 +3,11 @@ import { MapContainer, Marker, TileLayer, Popup } from 'react-leaflet'
 import 'leaflet/styles.css';
 import '../App.css';
 import { turso } from '../lib/turso';
+import getAdventuresCoordinatesSQL from '../sql/get_adventures_coordinates.sql?raw';
 
-type City = {
-    city_id: number;
+
+type Adventure = {
+    adventure_id: number;
     city_name: string;
     latitude: number;
     longitude: number;
@@ -13,29 +15,26 @@ type City = {
 
 const MapPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
-    const [cityData, setCityData] = useState<City[]>([]);
+    const [adventures, setAdventures] = useState<Adventure[]>([]);
 
     useEffect(() => {
-            fetchCityData();
-        }, []);
+        fetchAdventures();
+    }, []);
 
-    const fetchCityData = async () => {
+    const fetchAdventures = async () => {
         try {
             setLoading(true);
-            const result = await turso.execute("SELECT city_id, city_name, latitude, longitude FROM city");
-            setCityData(
+            const result = await turso.execute(getAdventuresCoordinatesSQL);
+            setAdventures(
                 result.rows.map((row) => ({
-                    city_id: Number(row.city_id),
+                    adventure_id: Number(row.adventure_id),
                     city_name: String(row.city_name),
                     latitude: Number(row.latitude),
                     longitude: Number(row.longitude),
                 }))
             );
-
-            // use the city data to create a popup for each city based on latitude and longitude
-            
         } catch (error) {
-            console.error("Error fetching city data:", error);
+            console.error("Error fetching adventures:", error);
         } finally {
             setLoading(false);
         }
@@ -52,7 +51,15 @@ const MapPage: React.FC = () => {
                     Home <br /> Dearborn, MI
                 </Popup>
             </Marker>
-            </MapContainer>
+            {adventures.map((adventure) => (
+                <Marker key={adventure.adventure_id} position={[adventure.latitude, adventure.longitude]}>
+                    <Popup>
+                        Adventure ID: {adventure.adventure_id} <br />
+                        City: {adventure.city_name}
+                    </Popup>
+                </Marker>
+            ))}
+        </MapContainer>
     )
 }
 export default MapPage;
